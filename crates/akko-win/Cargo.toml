@@ -11,7 +11,7 @@ path = "src/main.rs"
 
 [dependencies]
 akko-core = { path = "../akko-core" }
-kuro-ui = { path = "../../../kuro-ui/crates/kuro-ui" }
+kuro-ui = { git = "https://github.com/sh1neiNouzen86/kuro-ui.git", branch = "main" }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = [
