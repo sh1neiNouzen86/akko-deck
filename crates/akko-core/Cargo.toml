@@ -1,0 +1,11 @@
+[package]
+name = "akko-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Complete Akko/MonsGeek firmware shortcut catalog, LED/indicator database, search engine, and live 0x3151 HID telemetry."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+hidapi.workspace = true

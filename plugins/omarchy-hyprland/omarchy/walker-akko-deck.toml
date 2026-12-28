@@ -1,0 +1,10 @@
+# Walker custom plugin snippet for Omarchy (~/.config/walker/config.toml)
+# Lets you type `akko <anything>` directly inside Omarchy's Super+Space launcher!
+
+[[plugins]]
+name = "akko-deck"
+prefix = "akko"
+src = "akko-deck list --format walker"
+cmd = "sh -c 'printf \"%s\" \"%RESULT%\" | wl-copy && notify-send -a \"Akko Deck\" \"Akko Shortcut (Copied)\" \"%RESULT%\"'"
+parser = "kv"
+matching = 1

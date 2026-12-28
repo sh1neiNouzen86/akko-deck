@@ -1,0 +1,22 @@
+[package]
+name = "akko-win"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Native Win10 Fluent / kuro-ui desktop GUI, system tray, and global hotkey overlay for Akko Deck."
+
+[[bin]]
+name = "akko-deck-win"
+path = "src/main.rs"
+
+[dependencies]
+akko-core = { path = "../akko-core" }
+kuro-ui = { path = "../../../kuro-ui/crates/kuro-ui" }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }

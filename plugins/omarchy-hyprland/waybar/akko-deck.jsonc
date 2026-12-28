@@ -1,0 +1,12 @@
+// Add "custom/akko-deck" to your Waybar modules-right in ~/.config/waybar/config.jsonc
+{
+  "custom/akko-deck": {
+    "exec": "~/.local/bin/akko-deck hardware --waybar",
+    "return-type": "json",
+    "interval": 20,
+    "tooltip": true,
+    "on-click": "~/.local/bin/akko-deck-launch-tui.sh",
+    "on-click-right": "~/.local/bin/akko-deck-menu.sh",
+    "on-click-middle": "~/.local/bin/akko-deck-notify.sh"
+  }
+}

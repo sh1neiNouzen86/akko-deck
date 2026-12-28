@@ -1,0 +1,19 @@
+/* Waybar styling snippet for Akko Deck (append to ~/.config/waybar/style.css) */
+#custom-akko-deck {
+  padding: 0 10px;
+  margin: 0 4px;
+  border-radius: 6px;
+}
+
+#custom-akko-deck.connected {
+  color: #89dceb;
+}
+
+#custom-akko-deck.warning {
+  color: #f38ba8;
+  font-weight: bold;
+}
+
+#custom-akko-deck.disconnected {
+  opacity: 0.65;
+}

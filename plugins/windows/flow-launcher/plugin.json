@@ -1,0 +1,12 @@
+{
+  "ID": "B6A44C82-7A93-4F2B-9E88-AKKODECK0001",
+  "ActionKeyword": "akko",
+  "Name": "Akko Deck",
+  "Description": "Query Akko / MonsGeek keyboard firmware shortcuts, 23 RGB LED effects, indicators, battery codes, and live VID 0x3151 HID telemetry (no hiding).",
+  "Author": "akko-deck",
+  "Version": "0.1.0",
+  "Language": "python",
+  "Website": "https://github.com/akko-deck",
+  "IcoPath": "icon.png",
+  "ExecuteFileName": "main.py"
+}

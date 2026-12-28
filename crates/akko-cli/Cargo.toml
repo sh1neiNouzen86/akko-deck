@@ -1,0 +1,18 @@
+[package]
+name = "akko-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Cross-platform CLI and interactive TUI for Akko/MonsGeek firmware shortcuts, LEDs, indicators, and live HID hardware."
+
+[[bin]]
+name = "akko-deck"
+path = "src/main.rs"
+
+[dependencies]
+akko-core = { path = "../akko-core" }
+clap.workspace = true
+ratatui.workspace = true
+crossterm.workspace = true
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,11 @@
+# Akko / MonsGeek (RongYuan VID 0x3151 & Sonix VID 0x320F) non-root HID access
+# Install to /etc/udev/rules.d/99-akko-hid.rules then run:
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+
+# RongYuan (Akko Air 01 3151:5006, 5075B, 3068B, 3084B, M1W, MOD 007B, MU01, FUN60, etc.)
+KERNEL=="hidraw*", ATTRS{idVendor}=="3151", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="3151", MODE="0666", TAG+="uaccess"
+
+# Sonix / Legacy Akko wired boards
+KERNEL=="hidraw*", ATTRS{idVendor}=="320f", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="320f", MODE="0666", TAG+="uaccess"
