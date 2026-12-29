@@ -83,3 +83,10 @@ akko-deck led-set --mode 1 --brightness 4 --rgb 00E5FF
 - **Windows**: `.\plugins\windows\install-windows.ps1 -BuildRelease -InstallFlowPlugin`
 - **macOS**: `./plugins/macos/install-macos.sh`
 - **Omarchy / Hyprland**: `./plugins/omarchy-hyprland/install-omarchy.sh`
+
+## Releases and Updates
+
+- **Downloads**: [GitHub Releases](https://github.com/sh1neiNouzen86/akko-deck/releases): Windows MSI and portable ZIP; Linux and macOS CLI/TUI archives.
+- **Versioning**: SemVer, sourced from `Cargo.toml`. Release with `.\scripts\bump.ps1 X.Y.Z`, commit, then push the tag `vX.Y.Z`.
+- **Signing**: Windows binaries and MSI are Authenticode-signed and timestamped with the self-signed certificate in `packaging/codesign.cer` (SmartScreen may warn). macOS binaries are ad-hoc signed, not notarized. Every release has a signed `SHA256SUMS`.
+- **Auto-update**: the GUI and TUI install newer signed releases automatically. Control it with `akko-deck auto-update on|off|status`; update manually with `akko-deck update`.

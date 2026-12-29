@@ -4,3 +4,7 @@
 **/__pycache__
 /tests/shots
 .cargo/config.toml
+/release
+*.pfx
+*.msi
+*.wixpdb

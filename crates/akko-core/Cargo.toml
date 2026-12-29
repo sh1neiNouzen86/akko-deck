@@ -9,3 +9,4 @@ description = "Complete Akko/MonsGeek firmware shortcut catalog, LED/indicator d
 serde.workspace = true
 serde_json.workspace = true
 hidapi.workspace = true
+kuro-update = { git = "https://github.com/sh1neiNouzen86/kuro-update.git", tag = "v0.1.0" }

@@ -2,6 +2,7 @@ pub mod catalog;
 pub mod hid;
 pub mod led;
 pub mod search;
+pub mod update;
 
 pub use catalog::{
     all_models, all_shortcuts, all_protocol_opcodes, Category, KeyboardModel, OsScope,

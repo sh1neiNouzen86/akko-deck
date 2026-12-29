@@ -1,4 +1,5 @@
 mod tui;
+mod update;
 
 use akko_core::{
     all_battery_levels, all_color_presets, all_indicators, all_led_effects, all_models,
@@ -20,6 +21,17 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
+    /// Check for and install a newer signed release
+    Update {
+        /// Only report whether an update exists
+        #[arg(long)]
+        check: bool,
+    },
+    /// Show or change automatic updates for the GUI and TUI
+    AutoUpdate {
+        #[arg(value_parser = ["on", "off", "status"], default_value = "status")]
+        state: String,
+    },
     /// Launch full-screen interactive TUI dashboard (default when run without arguments)
     Tui {
         /// Initial search filter
@@ -386,6 +398,8 @@ fn print_hardware_text(report: &HidProbeReport, show_raw: bool) {
 fn main() {
     let cli = Cli::parse();
     match cli.command {
+        Some(Commands::Update { check }) => std::process::exit(update::run(check)),
+        Some(Commands::AutoUpdate { state }) => std::process::exit(update::auto(&state)),
         None => {
             if let Err(e) = tui::run_tui(None) {
                 eprintln!("TUI error: {}", e);

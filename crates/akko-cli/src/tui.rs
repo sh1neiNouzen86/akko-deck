@@ -188,7 +188,12 @@ pub fn run_tui(initial_query: Option<String>) -> io::Result<()> {
 
     let mut app = App::new(initial_query);
 
+    let updates = crate::update::spawn_background();
+
     let res = loop {
+        if let Ok(message) = updates.try_recv() {
+            app.status_msg = message;
+        }
         terminal.draw(|f| draw_ui(f, &mut app))?;
 
         if event::poll(std::time::Duration::from_millis(120))? {

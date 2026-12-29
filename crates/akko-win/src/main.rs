@@ -6,7 +6,11 @@ fn main() {
 }
 
 #[cfg(windows)]
+mod update;
+
+#[cfg(windows)]
 mod win_app {
+    use crate::update;
     use akko_core::{
         all_battery_levels, all_color_presets, all_indicators, all_led_effects, all_models,
         all_protocol_opcodes, all_side_led_effects, probe_connected_device, query_shortcuts,
@@ -31,7 +35,7 @@ mod win_app {
         AppendMenuW, CreatePopupMenu, DestroyMenu, DestroyWindow, GetCursorPos, LoadIconW,
         SetForegroundWindow, ShowWindow, TrackPopupMenu, IDI_APPLICATION, MF_SEPARATOR, MF_STRING,
         SW_HIDE, SW_RESTORE, SW_SHOW, TPM_BOTTOMALIGN, TPM_LEFTALIGN, WM_APP, WM_HOTKEY,
-        WM_LBUTTONDBLCLK, WM_RBUTTONUP,
+        WM_LBUTTONDBLCLK, WM_RBUTTONUP, MF_CHECKED, PostMessageW, WM_CLOSE,
     };
 
     const WM_TRAYICON: u32 = WM_APP + 1;
@@ -43,6 +47,8 @@ mod win_app {
     const MENU_LED_WAVE: usize = 2004;
     const MENU_LED_OFF: usize = 2005;
     const MENU_EXIT: usize = 2006;
+    const MENU_UPDATE: usize = 2007;
+    const MENU_AUTO_UPDATE: usize = 2008;
 
     const NAV_ITEMS: &[NavItem<'static>] = &[
         NavItem {
@@ -128,10 +134,12 @@ mod win_app {
         scroll_ind: f32,
         scroll_hw: f32,
         status_msg: String,
+        start_hidden: bool,
+        auto_update_on: bool,
     }
 
     impl AkkoDeckUi {
-        fn new() -> Self {
+        fn new(start_hidden: bool) -> Self {
             let hw = probe_connected_device();
             let status_msg = Self::hw_summary(&hw);
             let mut app = Self {
@@ -157,6 +165,8 @@ mod win_app {
                 scroll_ind: 0.0,
                 scroll_hw: 0.0,
                 status_msg,
+                start_hidden,
+                auto_update_on: update::APP.auto_enabled(),
             };
             app.rebuild_shortcut_hits();
             app
@@ -181,6 +191,16 @@ mod win_app {
                 .map(|l| format!(" · LED #{} {}", l.mode_id, l.mode_name))
                 .unwrap_or_default();
             format!("LIVE: {}{}{}", model, bat, led)
+        }
+
+        fn set_auto_update(&mut self, on: bool) {
+            match update::APP.set_auto_enabled(on) {
+                Ok(()) => {
+                    self.status_msg = format!("Automatic updates {}", if on { "on" } else { "off" });
+                }
+                Err(e) => self.status_msg = format!("Update setting failed: {}", e),
+            }
+            self.auto_update_on = update::APP.auto_enabled();
         }
 
         fn refresh_hardware(&mut self) {
@@ -236,6 +256,14 @@ mod win_app {
                 AppendMenuW(menu, MF_STRING, MENU_LED_WAVE, wide("LED: Rainbow Wave (Live HID)").as_ptr());
                 AppendMenuW(menu, MF_STRING, MENU_LED_OFF, wide("LED: Off / Save Battery").as_ptr());
                 AppendMenuW(menu, MF_SEPARATOR, 0, null());
+                AppendMenuW(menu, MF_STRING, MENU_UPDATE, wide(concat!("Check for Updates (v", env!("CARGO_PKG_VERSION"), ")")).as_ptr());
+                AppendMenuW(
+                    menu,
+                    MF_STRING | if self.auto_update_on { MF_CHECKED } else { 0 },
+                    MENU_AUTO_UPDATE,
+                    wide("Automatic Updates").as_ptr(),
+                );
+                AppendMenuW(menu, MF_SEPARATOR, 0, null());
                 AppendMenuW(menu, MF_STRING, MENU_EXIT, wide("Exit Akko Deck").as_ptr());
 
                 let mut pt: POINT = std::mem::zeroed();
@@ -253,6 +281,8 @@ mod win_app {
                 DestroyMenu(menu);
 
                 match cmd {
+                    MENU_UPDATE => update::check_now(hwnd as isize),
+                    MENU_AUTO_UPDATE => self.set_auto_update(!self.auto_update_on),
                     MENU_OPEN => {
                         ShowWindow(hwnd, SW_SHOW);
                         ShowWindow(hwnd, SW_RESTORE);
@@ -849,6 +879,17 @@ mod win_app {
                 }
                 y += 46.0;
                 ui.prop_toggle_row(Rect::new(insp.x, y, insp.w, 46.0), "Sync Windows Accent", "Use DWM AccentColor", &mut self.sync_os_accent);
+                y += 58.0;
+                ui.pane_label(Rect::new(insp.x + 14.0, y, insp.w - 28.0, 20.0), concat!("UPDATES · v", env!("CARGO_PKG_VERSION")));
+                y += 26.0;
+                let mut auto_on = self.auto_update_on;
+                if ui.prop_toggle_row(Rect::new(insp.x, y, insp.w, 46.0), "Automatic Updates", "Signed GitHub releases", &mut auto_on) {
+                    self.set_auto_update(auto_on);
+                }
+                y += 54.0;
+                if ui.button(Rect::new(insp.x + 14.0, y, insp.w - 28.0, 32.0), "Check for Updates", ButtonVariant::Secondary) {
+                    update::check_now(self.hwnd as isize);
+                }
             }
         }
     }
@@ -866,6 +907,10 @@ mod win_app {
             (1180, 720)
         }
 
+        fn start_hidden(&self) -> bool {
+            self.start_hidden
+        }
+
         fn theme_preset(&self) -> ThemePreset {
             self.theme_preset
         }
@@ -881,6 +926,7 @@ mod win_app {
                 RegisterHotKey(h, HOTKEY_TOGGLE, MOD_CONTROL | MOD_ALT, 'K' as u32);
             }
             add_tray_icon(h);
+            update::start_auto(hwnd);
         }
 
         fn on_close_request(&mut self, hwnd: isize) -> bool {
@@ -911,6 +957,22 @@ mod win_app {
         ) -> Option<isize> {
             let h = hwnd as HWND;
             match msg {
+                update::WM_UPDATE_STATUS => {
+                    if let Some(text) = update::take_status() {
+                        self.status_msg = text;
+                    }
+                    Some(0)
+                }
+                update::WM_UPDATE_INSTALLED => {
+                    // WM_CLOSE (not DestroyWindow here) so on_destroy runs.
+                    if !self.force_quit {
+                        self.force_quit = true;
+                        unsafe {
+                            PostMessageW(h, WM_CLOSE, 0, 0);
+                        }
+                    }
+                    Some(0)
+                }
                 WM_HOTKEY => {
                     if wparam as i32 == HOTKEY_TOGGLE {
                         unsafe {
@@ -1027,7 +1089,8 @@ mod win_app {
     }
 
     pub fn run_gui() {
-        let _ = run(AkkoDeckUi::new());
+        let hidden = std::env::args().skip(1).any(|a| a == "--minimized");
+        let _ = run(AkkoDeckUi::new(hidden));
     }
 }
 
